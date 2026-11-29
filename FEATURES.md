@@ -78,10 +78,17 @@ The `/admin` surface includes:
 - CMS types and entries
 - Contact-form submissions
 - Setup/reset controls
+- Status-page incidents (owner only)
 - First-party analytics
 
 Sensitive values are masked by default. PII reveal is a separate protected request path with
 permission checks; see `src/routes/api/admin/pii-reveal/+server.ts`.
+
+## Status page
+
+- Public `/status` (the same data as JSON at `/api/status`): measured website and database checks every minute, 90 days of history, and incidents the checks open and close beside ones the owner posts at `/admin/status`
+- A change shows only after two checks in a row; if the checks stop, the page says "Status checks are delayed" instead of an all-clear
+- A scheduler calls `POST /api/cron/status-check` with the cron secret (see `docs/STATUS_PAGE.md`); migration `0019_status_page.sql`
 
 ## First-party analytics
 

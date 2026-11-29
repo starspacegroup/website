@@ -18,6 +18,9 @@
 		{ path: '/admin/ai-keys', label: 'AI Keys', icon: 'sparkles' },
 		{ path: '/admin/spacebot', label: 'SpaceBot', icon: 'sparkles' },
 		{ path: '/admin/cms', label: 'Content', icon: 'document' },
+		...(data.user?.isOwner || data.user?.isSuperAdmin
+			? [{ path: '/admin/status', label: 'Status page', icon: 'chart' }]
+			: []),
 		{ path: '/admin/contact-form-submissions', label: 'Contact Forms', icon: 'mail' },
 		{ path: '/admin/project-submissions', label: 'Project Submissions', icon: 'sparkles' }
 	];

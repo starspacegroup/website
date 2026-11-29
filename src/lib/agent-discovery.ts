@@ -46,6 +46,7 @@ export const SITEMAP_ROUTES: readonly SitemapRoute[] = [
 	{ path: '/projects', changefreq: 'weekly', priority: 0.9 },
 	{ path: '/guide', changefreq: 'weekly', priority: 0.8 },
 	{ path: '/stats', changefreq: 'daily', priority: 0.7 },
+	{ path: '/status', changefreq: 'hourly', priority: 0.4 },
 	{ path: '/badge', changefreq: 'monthly', priority: 0.6 },
 	{ path: '/contact', changefreq: 'monthly', priority: 0.5 },
 	{ path: '/privacy', changefreq: 'yearly', priority: 0.3 },

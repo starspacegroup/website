@@ -22,7 +22,9 @@
 	.tag-made-here {
 		border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
 		background: color-mix(in srgb, var(--color-primary) 14%, transparent);
-		color: var(--color-primary);
+		/* Primary on its own 14% tint was 4.2:1 in the light theme; blending toward the text
+		   colour darkens it there and lightens it in dark mode, both above 4.5:1. */
+		color: color-mix(in srgb, var(--color-primary) 78%, var(--color-text));
 	}
 
 	/* What it is built with. Quiet: there are several per card. */

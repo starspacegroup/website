@@ -779,15 +779,13 @@
 		color: var(--color-text-secondary);
 		font-size: 0.8rem;
 		text-decoration: none;
-		opacity: 0.7;
-		transition:
-			opacity 0.2s ease,
-			color 0.2s ease;
+		/* The credit stays quiet through its colour, not through opacity: opacity 0.7 put
+		   the words at 3.4:1 on the light theme, under WCAG AA (found by layout.spec.ts). */
+		transition: color 0.2s ease;
 	}
 
 	.hero-powered:hover,
 	.hero-powered:focus-visible {
-		opacity: 1;
 		color: var(--color-text);
 	}
 

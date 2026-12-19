@@ -555,6 +555,15 @@
 		}
 	}
 
+	/* The palette button is centred in the bar and the links run in a row beside it. Between the
+	   768px breakpoint and a wide desktop they have no room for the "Ctrl+K" hint, which sat on
+	   top of the first link at 768px (found by tests/e2e/layout.spec.ts). The icons stay. */
+	@media (min-width: 768px) and (max-width: 1099px) {
+		.command-palette-kbd {
+			display: none;
+		}
+	}
+
 	.mobile-menu-btn {
 		display: flex;
 		align-items: center;

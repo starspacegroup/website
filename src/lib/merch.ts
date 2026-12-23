@@ -27,3 +27,16 @@ export function firstSpaceLook(body: unknown): string | null {
 	}
 	return null;
 }
+
+const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+
+/**
+ * The same design on a black or a white hoodie. As in the shop, the ground is
+ * the low bit of the code's eighth character.
+ */
+export function onGround(code: string, ground: 'dark' | 'light'): string {
+	const i = ALPHABET.indexOf(code[7]);
+	if (i < 0) return code;
+	const at = ground === 'light' ? i | 1 : i & ~1;
+	return code.slice(0, 7) + ALPHABET[at] + code.slice(8);
+}

@@ -8,7 +8,7 @@
 	import VoiceChannel from '$lib/components/VoiceChannel.svelte';
 	import { featuredProjects } from '$lib/data/projects';
 	import { DISCORD_INVITE } from '$lib/discord';
-	import { hoodieImage, hoodieLink } from '$lib/merch';
+	import { hoodieImage, hoodieLink, onGround } from '$lib/merch';
 	import { site } from '$lib/site.config';
 	import { onMount } from 'svelte';
 
@@ -380,18 +380,26 @@
 				</svg>
 				Join on Discord
 			</a>
-			<a class="closing-merch" href={hoodieLink(hoodie)} target="_blank" rel="noopener">
-				{#if hoodie}
-					<img
-						src={hoodieImage(hoodie)}
-						alt="A black hoodie printed with the *space star in a random pattern"
-						width="240"
-						height="240"
-						loading="lazy"
-					/>
-				{/if}
-				<span>Get a random *space logo hoodie</span>
-			</a>
+			<!-- One link for each theme, so the picture and the shop page it opens
+			     show the same hoodie. CSS hides the other, which also keeps its
+			     picture from loading. -->
+			{#each ['light', 'dark'] as const as ground}
+				{@const code = hoodie && onGround(hoodie, ground)}
+				<a class="closing-merch on-{ground}" href={hoodieLink(code)} target="_blank" rel="noopener">
+					{#if code}
+						<img
+							src={hoodieImage(code)}
+							alt="A {ground === 'light'
+								? 'white'
+								: 'black'} hoodie printed with the *space star in a random pattern"
+							width="240"
+							height="240"
+							loading="lazy"
+						/>
+					{/if}
+					<span>Get a random *space logo hoodie</span>
+				</a>
+			{/each}
 		</div>
 	</div>
 </section>
@@ -1111,6 +1119,19 @@
 		gap: 0.75rem;
 		margin-top: 1.5rem;
 		color: inherit;
+	}
+
+	.closing-merch.on-light,
+	:global([data-theme='dark']) .closing-merch.on-light {
+		display: none;
+	}
+
+	:global([data-theme='light']) .closing-merch.on-light {
+		display: flex;
+	}
+
+	:global([data-theme='light']) .closing-merch.on-dark {
+		display: none;
 	}
 
 	.closing-merch img {

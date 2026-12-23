@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { firstSpaceLook, hoodieLink } from '../../src/lib/merch';
+import { firstSpaceLook, hoodieLink, onGround } from '../../src/lib/merch';
 
 const code = fc.stringMatching(/^[0-9A-Z]{1,40}$/);
 
@@ -25,5 +25,22 @@ describe('firstSpaceLook', () => {
 
 	it('links to the shop page when there is no design', () => {
 		expect(hoodieLink()).toBe('https://davis9001.com/shop/space-random');
+	});
+});
+
+describe('onGround', () => {
+	const real = fc.stringMatching(/^[0-9A-HJKMNP-TV-Z]{8,40}$/);
+
+	it('changes only the ground, and switching back restores the design', () => {
+		fc.assert(
+			fc.property(real, (c) => {
+				const light = onGround(c, 'light');
+				const dark = onGround(c, 'dark');
+				expect(light).not.toBe(dark);
+				expect([light, dark]).toContain(c);
+				expect(onGround(light, 'dark')).toBe(dark);
+				expect(light.slice(0, 7) + light.slice(8)).toBe(c.slice(0, 7) + c.slice(8));
+			})
+		);
 	});
 });

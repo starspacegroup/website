@@ -8,6 +8,7 @@
 	import VoiceChannel from '$lib/components/VoiceChannel.svelte';
 	import { featuredProjects } from '$lib/data/projects';
 	import { DISCORD_INVITE } from '$lib/discord';
+	import { hoodieImage, hoodieLink } from '$lib/merch';
 	import { site } from '$lib/site.config';
 	import { onMount } from 'svelte';
 
@@ -17,6 +18,7 @@
 
 	let toastMessage = '';
 	let showToast = false;
+	let hoodie = '';
 
 	// Error message mapping
 	const errorMessages: Record<string, string> = {
@@ -26,6 +28,11 @@
 	};
 
 	onMount(() => {
+		fetch('/api/merch')
+			.then((res) => res.json())
+			.then((body) => (hoodie = body?.code ?? ''))
+			.catch(() => {});
+
 		// Check for error in URL and show toast
 		const errorCode = $page.url.searchParams.get('error');
 		if (errorCode && errorMessages[errorCode]) {
@@ -373,11 +380,18 @@
 				</svg>
 				Join on Discord
 			</a>
-			<p class="closing-merch">
-				<a href="https://davis9001.com/shop/space-random" target="_blank" rel="noopener">
-					Get a random *space logo hoodie
-				</a>
-			</p>
+			<a class="closing-merch" href={hoodieLink(hoodie)} target="_blank" rel="noopener">
+				{#if hoodie}
+					<img
+						src={hoodieImage(hoodie)}
+						alt="A black hoodie printed with the *space star in a random pattern"
+						width="240"
+						height="240"
+						loading="lazy"
+					/>
+				{/if}
+				<span>Get a random *space logo hoodie</span>
+			</a>
 		</div>
 	</div>
 </section>
@@ -1090,12 +1104,22 @@
 		letter-spacing: -0.01em;
 	}
 
-	.closing-card .closing-merch {
-		margin: 1.25rem 0 0;
+	.closing-merch {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.75rem;
+		margin-top: 1.5rem;
+		color: inherit;
 	}
 
-	.closing-merch a {
-		color: inherit;
+	.closing-merch img {
+		width: min(240px, 100%);
+		height: auto;
+		border-radius: 12px;
+	}
+
+	.closing-merch span {
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
 	}

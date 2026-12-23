@@ -1,0 +1,29 @@
+/**
+ * The *space hoodies are one of one: the davis9001.com shop draws a set of
+ * designs ahead and drops each one once somebody buys it. This reads an unsold
+ * one out of the shop's own page data, which is already filtered and shuffled.
+ */
+export const SHOP = 'https://davis9001.com/shop';
+
+export const hoodieLink = (code?: string) => `${SHOP}/space-random${code ? `?design=${code}` : ''}`;
+
+export const hoodieImage = (code: string) => `${SHOP}/unique/looks/${code}.webp`;
+
+/**
+ * The first unsold *space design in a SvelteKit `__data.json` body, or null.
+ * That format is flat: `spaceLooks` holds the index of a list of indices.
+ */
+export function firstSpaceLook(body: unknown): string | null {
+	const nodes = (body as { nodes?: unknown } | null)?.nodes;
+	if (!Array.isArray(nodes)) return null;
+	for (const node of nodes) {
+		const data: unknown = node?.data;
+		if (!Array.isArray(data)) continue;
+		const at = data[0]?.spaceLooks;
+		const list: unknown = typeof at === 'number' ? data[at] : undefined;
+		if (!Array.isArray(list)) continue;
+		const code: unknown = data[list[0]];
+		if (typeof code === 'string' && /^[0-9A-Z]+$/.test(code)) return code;
+	}
+	return null;
+}

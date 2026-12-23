@@ -373,6 +373,11 @@
 				</svg>
 				Join on Discord
 			</a>
+			<p class="closing-merch">
+				<a href="https://davis9001.com/shop/space-random" target="_blank" rel="noopener">
+					Get a random *space logo hoodie
+				</a>
+			</p>
 		</div>
 	</div>
 </section>
@@ -1083,6 +1088,16 @@
 		margin: 0;
 		font-size: 1.6rem;
 		letter-spacing: -0.01em;
+	}
+
+	.closing-card .closing-merch {
+		margin: 1.25rem 0 0;
+	}
+
+	.closing-merch a {
+		color: inherit;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
 	}
 
 	.closing-card p {

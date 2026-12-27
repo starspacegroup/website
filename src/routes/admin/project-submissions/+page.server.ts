@@ -14,7 +14,7 @@ import type { Actions, PageServerLoad } from './$types';
  *
  * Approving does not publish: the directory is checked-in data, so the
  * reviewer still adds the card in `src/lib/data/projects.ts`. What this page
- * records is the decision, which is what the member sees on `/projects`.
+ * records is the decision, which is what the member sees on `/projects/submit`.
  */
 const PAGE_SIZE = 50;
 

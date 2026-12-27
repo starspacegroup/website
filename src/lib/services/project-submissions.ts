@@ -5,7 +5,7 @@
  * first, rows are snake_case and mapped to the camelCase domain type. The
  * membership check that gates a submission is the caller's job — this file
  * trusts the ids it is given, so nothing here is reachable from a request
- * without going through `/projects`'s action or an admin route.
+ * without going through `/projects/submit`'s action or an admin route.
  */
 
 import type { D1Database } from '@cloudflare/workers-types';

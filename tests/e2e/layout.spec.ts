@@ -12,7 +12,16 @@ import { auditLayout, type Finding } from '../helpers/layout-audit';
  * A page that redirects (sign-in) or errors is skipped, not failed: this test judges
  * layout, other tests judge routing. Add a route to ROUTES when a new public page ships.
  */
-const ROUTES = ['/', '/guide', '/contact', '/privacy', '/terms', '/projects', '/stats'];
+const ROUTES = [
+	'/',
+	'/guide',
+	'/contact',
+	'/privacy',
+	'/terms',
+	'/projects',
+	'/projects/submit',
+	'/stats'
+];
 const WIDTHS = [320, 375, 768, 900, 1024, 1280, 1440];
 const THEMES = ['light', 'dark'] as const;
 const MIN_PAD = 4;

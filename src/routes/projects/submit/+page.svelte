@@ -106,9 +106,9 @@
 				</section>
 			{/if}
 		{:else if submit.state === 'signed-out'}
-			<h1 id="submit-heading">Want your project on this page?</h1>
+			<h1 id="submit-heading">Want your project on the projects page?</h1>
 			<p>
-				Everything here started as someone saying what they were working on. If you are in the
+				Everything there started as someone saying what they were working on. If you are in the
 				Discord server, sign in with Discord and you can add yours from right here.
 			</p>
 			<a class="cta-button" href="/api/auth/discord">Sign in with Discord</a>
@@ -125,7 +125,7 @@
 			</p>
 			<a class="cta-button" href="/api/auth/discord?mode=link">Connect Discord</a>
 		{:else if submit.state === 'not-member'}
-			<h1 id="submit-heading">Want your project on this page?</h1>
+			<h1 id="submit-heading">Want your project on the projects page?</h1>
 			<p>
 				Your Discord account is connected, and it is not in the {site.name} server. Projects here come
 				from people in the room — join, and this box turns into a form.
@@ -134,7 +134,7 @@
 				Join on Discord
 			</a>
 		{:else}
-			<h1 id="submit-heading">Want your project on this page?</h1>
+			<h1 id="submit-heading">Want your project on the projects page?</h1>
 			<p>
 				Members can add a project from here, but the server could not be asked whether you are one
 				just now. Try again in a minute, or just say what you are working on in Discord.

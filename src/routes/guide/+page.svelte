@@ -382,9 +382,6 @@
 								<li class="command">
 									<p class="command-name">
 										<code>/{command.name}</code>
-										{#if 'restricted' in command && command.restricted}
-											<span class="command-restricted">your role</span>
-										{/if}
 										{#each command.options as option (option)}
 											<span class="command-option">{option}</span>
 										{/each}
@@ -790,14 +787,6 @@
 		font-size: 0.95rem;
 		font-weight: 700;
 		color: var(--color-primary);
-	}
-
-	.command-restricted {
-		padding: 0 0.5rem;
-		border: 1px solid var(--color-primary);
-		border-radius: 999px;
-		color: var(--color-primary);
-		font-size: 0.75rem;
 	}
 
 	.command-option {

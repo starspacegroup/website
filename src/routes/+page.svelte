@@ -380,28 +380,31 @@
 				</svg>
 				Join on Discord
 			</a>
-			<!-- One link for each theme, so the picture and the shop page it opens
-			     show the same hoodie. CSS hides the other, which also keeps its
-			     picture from loading. -->
-			{#each ['light', 'dark'] as const as ground}
-				{@const code = hoodie && onGround(hoodie, ground)}
-				<a class="closing-merch on-{ground}" href={hoodieLink(code)} target="_blank" rel="noopener">
-					{#if code}
-						<img
-							src={hoodieImage(code)}
-							alt="A {ground === 'light'
-								? 'white'
-								: 'black'} hoodie printed with the *space star in a random pattern"
-							width="240"
-							height="240"
-							loading="lazy"
-						/>
-					{/if}
-					<span>Get a random *space logo hoodie</span>
-				</a>
-			{/each}
 		</div>
 	</div>
+</section>
+
+<section class="merch" aria-label="Merch">
+	<!-- One link for each theme, so the picture and the shop page it opens
+	     show the same hoodie. CSS hides the other, which also keeps its
+	     picture from loading. -->
+	{#each ['light', 'dark'] as const as ground}
+		{@const code = hoodie && onGround(hoodie, ground)}
+		<a class="closing-merch on-{ground}" href={hoodieLink(code)} target="_blank" rel="noopener">
+			{#if code}
+				<img
+					src={hoodieImage(code)}
+					alt="A {ground === 'light'
+						? 'white'
+						: 'black'} hoodie printed with the *space star in a random pattern"
+					width="240"
+					height="240"
+					loading="lazy"
+				/>
+			{/if}
+			<span>Get a random *space logo hoodie</span>
+		</a>
+	{/each}
 </section>
 
 <!-- Toast Notification -->
@@ -1076,8 +1079,16 @@
 
 	/* Closing band: the ask */
 	.closing {
+		padding: var(--spacing-2xl) var(--spacing-md);
+		background: var(--color-background);
+	}
+
+	.merch {
+		display: flex;
+		justify-content: center;
 		padding: var(--spacing-2xl) var(--spacing-md) calc(var(--spacing-2xl) * 1.5);
 		background: var(--color-background);
+		text-align: center;
 	}
 
 	.closing-shell {
@@ -1117,7 +1128,6 @@
 		flex-direction: column;
 		align-items: center;
 		gap: 0.75rem;
-		margin-top: 1.5rem;
 		color: inherit;
 	}
 

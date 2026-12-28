@@ -7,11 +7,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  * submit on behalf of someone who has since left.
  */
 
-const profileMocks = vi.hoisted(() => ({
-	discordAccount: vi.fn(),
-	fetchMemberProfile: vi.fn(),
-	UNAVAILABLE_PROFILE: { available: false, member: false }
-}));
+const profileMocks = vi.hoisted(() => ({ discordAccount: vi.fn() }));
+const gateMocks = vi.hoisted(() => ({ serverStanding: vi.fn() }));
 const serviceMocks = vi.hoisted(() => ({
 	MAX_PENDING_PER_USER: 3,
 	countPendingProjectSubmissionsForUser: vi.fn(),
@@ -21,6 +18,7 @@ const serviceMocks = vi.hoisted(() => ({
 }));
 
 vi.mock('$lib/server/member-profile', () => profileMocks);
+vi.mock('$lib/server/submit-gate', () => gateMocks);
 vi.mock('$lib/services/project-submissions', () => serviceMocks);
 vi.mock('$lib/server/spacebot-connection', () => ({
 	getSpaceBotConfig: vi.fn(async () => ({ apiUrl: 'https://bot.test', apiKey: 'sb_live_x' }))
@@ -32,7 +30,6 @@ const run = async (event: unknown) => (await load(event as never)) as { submit: 
 
 const user = { id: 'u1', login: 'ada', email: 'ada@example.com', isOwner: false };
 const account = { id: '123456789012345678', avatar: null };
-const member = { available: true, member: true };
 
 const good = {
 	name: 'Sortalizer',
@@ -67,7 +64,7 @@ function actionEvent(
 beforeEach(() => {
 	vi.clearAllMocks();
 	profileMocks.discordAccount.mockResolvedValue(account);
-	profileMocks.fetchMemberProfile.mockResolvedValue(member);
+	gateMocks.serverStanding.mockResolvedValue('member');
 	serviceMocks.listProjectSubmissionsForUser.mockResolvedValue([]);
 	serviceMocks.countPendingProjectSubmissionsForUser.mockResolvedValue(0);
 	serviceMocks.hasProjectSubmissionForUrl.mockResolvedValue(false);
@@ -91,23 +88,24 @@ describe('projects load', () => {
 		profileMocks.discordAccount.mockResolvedValue(null);
 		const data = await run(loadEvent({ user }).event);
 		expect(data.submit.state).toBe('unlinked');
-		expect(profileMocks.fetchMemberProfile).not.toHaveBeenCalled();
+		expect(gateMocks.serverStanding).not.toHaveBeenCalled();
 	});
 
 	it('offers the invite to a linked account that is not in the server', async () => {
-		profileMocks.fetchMemberProfile.mockResolvedValue({ available: true, member: false });
+		gateMocks.serverStanding.mockResolvedValue('not-member');
 		const data = await run(loadEvent({ user }).event);
 		expect(data.submit.state).toBe('not-member');
 	});
 
-	it('keeps the form closed when SpaceBot could not be asked', async () => {
-		profileMocks.fetchMemberProfile.mockResolvedValue({ available: false, member: false });
+	it('keeps the form closed to a member without Passenger', async () => {
+		gateMocks.serverStanding.mockResolvedValue('no-role');
 		const data = await run(loadEvent({ user }).event);
-		expect(data.submit.state).toBe('unavailable');
+		expect(data.submit).toMatchObject({ state: 'no-role', submissions: [] });
+		expect(serviceMocks.listProjectSubmissionsForUser).not.toHaveBeenCalled();
 	});
 
-	it('keeps the form closed when the membership read throws', async () => {
-		profileMocks.fetchMemberProfile.mockRejectedValue(new Error('boom'));
+	it('keeps the form closed when SpaceBot could not be asked', async () => {
+		gateMocks.serverStanding.mockResolvedValue('unavailable');
 		const data = await run(loadEvent({ user }).event);
 		expect(data.submit.state).toBe('unavailable');
 	});
@@ -124,7 +122,7 @@ describe('projects load', () => {
 			atLimit: false,
 			submissions: [{ id: 'a' }, { id: 'b' }]
 		});
-		expect(profileMocks.fetchMemberProfile).toHaveBeenCalledWith(
+		expect(gateMocks.serverStanding).toHaveBeenCalledWith(
 			{ apiUrl: 'https://bot.test', apiKey: 'sb_live_x' },
 			account.id
 		);
@@ -176,16 +174,19 @@ describe('projects submit action', () => {
 	});
 
 	it('refuses an account that is not in the server, even if the page said otherwise', async () => {
-		profileMocks.fetchMemberProfile.mockResolvedValue({ available: true, member: false });
-		const res = await actions.submit(actionEvent(good, { user }) as never);
-		expect(res).toMatchObject({
-			status: 403,
-			data: { error: expect.stringContaining('Only members') }
-		});
+		for (const state of ['not-member', 'no-role']) {
+			gateMocks.serverStanding.mockResolvedValue(state);
+			const res = await actions.submit(actionEvent(good, { user }) as never);
+			expect(res).toMatchObject({
+				status: 403,
+				data: { error: expect.stringContaining('Passenger') }
+			});
+		}
+		expect(serviceMocks.createProjectSubmission).not.toHaveBeenCalled();
 	});
 
 	it('fails closed, with a different message, when membership cannot be checked', async () => {
-		profileMocks.fetchMemberProfile.mockResolvedValue({ available: false, member: false });
+		gateMocks.serverStanding.mockResolvedValue('unavailable');
 		const res = await actions.submit(actionEvent(good, { user }) as never);
 		expect(res).toMatchObject({
 			status: 403,

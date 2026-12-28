@@ -62,7 +62,7 @@
 
 	<aside class="page-cta" aria-labelledby="submit-heading">
 		<h2 id="submit-heading">Want your project on this page?</h2>
-		<p>Members of the Discord server can put a project forward.</p>
+		<p>Passengers in the Discord server can put a project forward.</p>
 		<a class="cta-button" href="/projects/submit">Add your project</a>
 	</aside>
 </div>

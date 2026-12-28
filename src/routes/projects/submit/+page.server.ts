@@ -1,11 +1,7 @@
 import { fail } from '@sveltejs/kit';
-import {
-	UNAVAILABLE_PROFILE,
-	discordAccount,
-	fetchMemberProfile,
-	type MemberProfile
-} from '$lib/server/member-profile';
+import { discordAccount } from '$lib/server/member-profile';
 import { getSpaceBotConfig } from '$lib/server/spacebot-connection';
+import { serverStanding } from '$lib/server/submit-gate';
 import {
 	MAX_PENDING_PER_USER,
 	countPendingProjectSubmissionsForUser,
@@ -23,18 +19,20 @@ import type { Actions, PageServerLoad } from './$types';
  * offers, and takes the form when it offers one.
  *
  * Who may submit: somebody signed in through Discord whose account SpaceBot
- * says is a member of the server. The page is public, so this is the one
+ * says is a member of the server and holds the Passenger role. The page is public, so this is the one
  * place a visitor's standing with the Discord server decides what they see —
  * and it is re-checked on the submit itself, not trusted from the render.
  *
  * - `signed-out` — no session. Offer sign-in.
  * - `unlinked` — a session with no Discord account on it. Offer linking.
  * - `not-member` — Discord says they are not in the server. Offer the invite.
+ * - `no-role` — in the server, without Passenger. Say how to get it.
  * - `unavailable` — SpaceBot could not be asked. Offer the invite; the form
  *   stays closed, because "could not check" is not "checked".
  * - `member` — the form.
  */
-export type SubmitState = 'signed-out' | 'unlinked' | 'not-member' | 'unavailable' | 'member';
+export type SubmitState =
+	'signed-out' | 'unlinked' | 'not-member' | 'no-role' | 'unavailable' | 'member';
 
 /** Everything the page needs about the current visitor. Fields the browser can act on, nothing more. */
 export type SubmitPanel = {
@@ -52,12 +50,7 @@ async function standing(
 	if (!account) return { state: 'unlinked', discordUserId: null };
 
 	const config = await getSpaceBotConfig(platform);
-	const profile: MemberProfile = await fetchMemberProfile(config, account.id).catch(
-		() => UNAVAILABLE_PROFILE
-	);
-	if (!profile.available) return { state: 'unavailable', discordUserId: account.id };
-	if (!profile.member) return { state: 'not-member', discordUserId: account.id };
-	return { state: 'member', discordUserId: account.id };
+	return { state: await serverStanding(config, account.id), discordUserId: account.id };
 }
 
 const closed = (state: SubmitState): SubmitPanel => ({
@@ -132,8 +125,8 @@ export const actions: Actions = {
 			return fail(403, {
 				error:
 					state === 'unavailable'
-						? 'The server could not be asked whether you are a member just now. Try again in a minute.'
-						: 'Only members of the Discord server can submit a project.',
+						? 'The server could not be asked about your roles just now. Try again in a minute.'
+						: 'Only members of the Discord server with the Passenger role can submit a project.',
 				values
 			});
 		}

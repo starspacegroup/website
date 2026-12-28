@@ -19,7 +19,7 @@
 
 <SharingMeta
 	title="Add your project"
-	description="Members of the *Space Discord can put a project forward for the projects page."
+	description="Passengers in the *Space Discord can put a project forward for the projects page."
 	image="/og-image.png"
 	imageAlt={`${site.name} — projects built by the community`}
 	imageWidth={1200}
@@ -31,17 +31,17 @@
 />
 
 <div class="page">
-	<!-- One box, five visitors. It knows who is reading it, and the form
+	<!-- One box, six visitors. It knows who is reading it, and the form
 	     only opens for a signed-in Discord account SpaceBot confirms is in the
-	     server, and the action checks that again on the post. -->
+	     server with the Passenger role, and the action checks that again on the post. -->
 	<p class="back"><a href="/projects">← All projects</a></p>
 
 	<section class="page-cta" aria-labelledby="submit-heading">
 		{#if submit.state === 'member'}
 			<h1 id="submit-heading">Add your project</h1>
 			<p>
-				You are in the server, so you can put a project forward from here. Someone will take a look
-				and add it to the list — it does not appear by itself.
+				You have the Passenger role, so you can put a project forward from here. Someone will take a
+				look and add it to the list — it does not appear by itself.
 			</p>
 
 			{#if form?.success}
@@ -108,8 +108,9 @@
 		{:else if submit.state === 'signed-out'}
 			<h1 id="submit-heading">Want your project on the projects page?</h1>
 			<p>
-				Everything there started as someone saying what they were working on. If you are in the
-				Discord server, sign in with Discord and you can add yours from right here.
+				Everything there started as someone saying what they were working on. If you have the
+				Passenger role in the Discord server, sign in with Discord and you can add yours from right
+				here.
 			</p>
 			<a class="cta-button" href="/api/auth/discord">Sign in with Discord</a>
 			<p class="cta-note">
@@ -121,22 +122,31 @@
 			<h1 id="submit-heading">Connect your Discord account</h1>
 			<p>
 				You are signed in, but this site does not know which Discord account is yours. Link it, and
-				if you are in the server you can add a project from here.
+				if you have the Passenger role you can add a project from here.
 			</p>
 			<a class="cta-button" href="/api/auth/discord?mode=link">Connect Discord</a>
 		{:else if submit.state === 'not-member'}
 			<h1 id="submit-heading">Want your project on the projects page?</h1>
 			<p>
 				Your Discord account is connected, and it is not in the {site.name} server. Projects here come
-				from people in the room — join, and this box turns into a form.
+				from people with the Passenger role — join, then get the role in voice chat.
 			</p>
 			<a class="cta-button" href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer">
 				Join on Discord
 			</a>
+		{:else if submit.state === 'no-role'}
+			<h1 id="submit-heading">You need the Passenger role</h1>
+			<p>
+				You are in the server, and adding a project takes the Passenger role. People get it once
+				they have joined voice chat.
+			</p>
+			<a class="cta-button" href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer">
+				Open Discord
+			</a>
 		{:else}
 			<h1 id="submit-heading">Want your project on the projects page?</h1>
 			<p>
-				Members can add a project from here, but the server could not be asked whether you are one
+				Passengers can add a project from here, but the server could not be asked about your roles
 				just now. Try again in a minute, or just say what you are working on in Discord.
 			</p>
 			<a class="cta-button" href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer">

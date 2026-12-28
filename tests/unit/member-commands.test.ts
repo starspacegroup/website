@@ -5,9 +5,7 @@ import { fetchMemberCommands, memberCommandList } from '../../src/lib/server/mem
 const name = fc.constantFrom('ping', 'help', 'purge', 'spam', 'room');
 const command = name.map((n) => ({ name: n, description: n, builtIn: true, options: [] }));
 const everyone = fc.uniqueArray(command, { selector: (c) => c.name });
-const mine = fc
-	.uniqueArray(name)
-	.map((names) => names.map((n) => ({ name: n, source: 'server' })));
+const mine = fc.uniqueArray(name).map((names) => names.map((n) => ({ name: n, source: 'server' })));
 
 const config = { apiUrl: 'https://bot.test/', apiKey: 'sb_live_x' };
 const reply = (body: unknown, status = 200) =>

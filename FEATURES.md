@@ -10,7 +10,8 @@ inherited from NebulaKit. It is not a catalog of hypothetical integrations.
   `src/lib/components/MemberCount.svelte`
 - Discord invite, and the counts fetched from it: `src/lib/discord.ts`
 - Project directory and cards: `src/routes/projects/`, `src/lib/components/ProjectCard.svelte`,
-  `src/lib/data/projects.ts`; the member submission form is its own page at `/projects/submit`
+  `src/lib/data/projects.ts`; the member submission form is its own page at `/projects/submit`, open only to
+  server members with the Passenger role (`src/lib/server/submit-gate.ts`)
 - The embeddable badge: `/badge` builds it, `/badge.svg` serves it as an image and `/badge.js`
   as a `<starspace-badge>` custom element. `src/lib/badge.ts` is the single source for the
   wording, the colours and all six copy-paste snippets. It lands on sites *Space does not own,

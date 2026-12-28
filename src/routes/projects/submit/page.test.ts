@@ -42,6 +42,14 @@ describe('project submission page', () => {
 		expect(screen.queryByRole('button', { name: 'Send it in' })).toBeNull();
 	});
 
+	it('tells a member without Passenger how to get it, with no form', () => {
+		renderWith('no-role');
+		expect(
+			screen.getByRole('heading', { name: 'You need the Passenger role' })
+		).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Send it in' })).toBeNull();
+	});
+
 	it('keeps the form shut when the server could not be asked', () => {
 		renderWith('unavailable');
 		expect(screen.getByText(/could not be asked/)).toBeInTheDocument();

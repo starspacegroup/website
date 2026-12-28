@@ -50,8 +50,9 @@ export function memberCommandList(everyone: DirectoryCommand[], mine: unknown[])
 		const row = (raw ?? {}) as Record<string, unknown>;
 		const name = text(row.name);
 		if (!name) return [];
+		const restricted = row.restricted === true;
 		const shared = known.get(name);
-		if (shared) return [shared];
+		if (shared) return [restricted ? { ...shared, restricted } : shared];
 		const subcommands = Array.isArray(row.subcommands) ? row.subcommands : [];
 		return [
 			{
@@ -59,7 +60,7 @@ export function memberCommandList(everyone: DirectoryCommand[], mine: unknown[])
 				description: text(row.description),
 				builtIn: row.source === 'built-in',
 				options: subcommands.map(text).filter(Boolean),
-				restricted: true
+				restricted
 			}
 		];
 	});

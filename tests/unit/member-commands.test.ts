@@ -5,20 +5,21 @@ import { fetchMemberCommands, memberCommandList } from '../../src/lib/server/mem
 const name = fc.constantFrom('ping', 'help', 'purge', 'spam', 'room');
 const command = name.map((n) => ({ name: n, description: n, builtIn: true, options: [] }));
 const everyone = fc.uniqueArray(command, { selector: (c) => c.name });
-const mine = fc.uniqueArray(name).map((names) => names.map((n) => ({ name: n, source: 'server' })));
+const mine = fc
+	.uniqueArray(fc.record({ name, restricted: fc.boolean() }), { selector: (c) => c.name })
+	.map((rows) => rows.map((row) => ({ ...row, source: 'server' })));
 
 const config = { apiUrl: 'https://bot.test/', apiKey: 'sb_live_x' };
 const reply = (body: unknown, status = 200) =>
 	vi.fn(async () => new Response(JSON.stringify(body), { status }));
 
 describe('memberCommandList', () => {
-	it('lists exactly what the member can run, marking what not everyone has', () => {
+	it('lists exactly what the member can run, marked as SpaceBot says', () => {
 		fc.assert(
 			fc.property(everyone, mine, (all, own) => {
 				const list = memberCommandList(all, own);
-				const open = new Set(all.map((c) => c.name));
 				expect(list.map((c) => c.name)).toEqual(own.map((c) => c.name));
-				for (const c of list) expect(!!c.restricted).toBe(!open.has(c.name));
+				expect(list.map((c) => !!c.restricted)).toEqual(own.map((c) => c.restricted));
 			})
 		);
 	});

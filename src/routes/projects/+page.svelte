@@ -130,9 +130,6 @@
 	.page-cta {
 		margin-top: var(--spacing-2xl);
 		padding: var(--spacing-xl);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-xl);
-		background: var(--color-surface);
 		text-align: center;
 	}
 

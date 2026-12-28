@@ -215,3 +215,37 @@ describe('guide load', () => {
 		expect(fetchGuildDirectory).not.toHaveBeenCalled();
 	});
 });
+
+describe('guide load for a signed-in member', () => {
+	const purge = { name: 'purge', description: 'Delete', source: 'built-in', subcommands: [] };
+	const db = {
+		prepare: () => ({
+			bind: () => ({
+				first: async () => ({ provider_account_id: '123456789012345678', avatar: null })
+			})
+		})
+	};
+
+	it('shows their commands and keeps them out of the shared cache', async () => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => new Response(JSON.stringify({ member: true, commands: [purge] })))
+		);
+		const kv = kvStore();
+		const result = (await load({
+			platform: { env: { KV: kv, DB: db } },
+			locals: { user: { id: 'u1' } },
+			setHeaders: vi.fn()
+		} as never)) as unknown as { personal: boolean; directory: GuildDirectory };
+
+		expect(result.personal).toBe(true);
+		expect(result.directory.commands.map((c) => c.name)).toEqual(['purge']);
+		expect(kv.store.get('guild:directory')).not.toContain('purge');
+		vi.unstubAllGlobals();
+	});
+
+	it('shows the public list to a visitor with no session', async () => {
+		const result = (await run(kvStore())) as unknown as { personal: boolean };
+		expect(result.personal).toBe(false);
+	});
+});

@@ -367,8 +367,10 @@
 				<div class="section-head">
 					<h2 id="commands-heading">Commands</h2>
 					<p class="section-lede">
-						Type these anywhere SpaceBot can see. Discord will autocomplete them once you type a
-						slash.
+						{#if data.personal}
+							These are the commands your roles in the server let you run.
+						{/if}
+						Type these anywhere SpaceBot can see. Discord will autocomplete them once you type a slash.
 					</p>
 				</div>
 
@@ -380,6 +382,9 @@
 								<li class="command">
 									<p class="command-name">
 										<code>/{command.name}</code>
+										{#if 'restricted' in command && command.restricted}
+											<span class="command-restricted">your role</span>
+										{/if}
 										{#each command.options as option (option)}
 											<span class="command-option">{option}</span>
 										{/each}
@@ -785,6 +790,14 @@
 		font-size: 0.95rem;
 		font-weight: 700;
 		color: var(--color-primary);
+	}
+
+	.command-restricted {
+		padding: 0 0.5rem;
+		border: 1px solid var(--color-primary);
+		border-radius: 999px;
+		color: var(--color-primary);
+		font-size: 0.75rem;
 	}
 
 	.command-option {

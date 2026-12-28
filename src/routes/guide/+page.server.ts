@@ -4,6 +4,8 @@ import {
 	fetchGuildDirectory,
 	type GuildDirectory
 } from '$lib/server/guild-directory';
+import { fetchMemberCommands, memberCommandList } from '$lib/server/member-commands';
+import { discordAccount } from '$lib/server/member-profile';
 import { getSpaceBotConfig } from '$lib/server/spacebot-connection';
 import type { PageServerLoad } from './$types';
 
@@ -30,7 +32,36 @@ type CacheEntry = { at: number; ttl: number; directory: GuildDirectory };
 /** How long to trust a directory SpaceBot could not give us. */
 const UNAVAILABLE_CACHE_SECONDS = 300;
 
-export const load: PageServerLoad = async ({ platform, setHeaders }) => {
+/** The directory everyone sees: from KV while fresh, else from SpaceBot. */
+async function publicDirectory(platform: App.Platform | undefined): Promise<GuildDirectory> {
+	const kv = platform?.env?.KV;
+
+	if (kv) {
+		const cached = (await kv.get(CACHE_KEY, 'json').catch(() => null)) as CacheEntry | null;
+		if (cached && Date.now() - cached.at < cached.ttl * 1000) {
+			return cached.directory;
+		}
+	}
+
+	const directory = await fetchGuildDirectory(await getSpaceBotConfig(platform)).catch(
+		() => EMPTY_DIRECTORY
+	);
+
+	// An unavailable directory is cached too, for a fraction of the time. It
+	// stops every visitor during a SpaceBot outage from queueing behind their own
+	// four-second timeout, without pinning the failure in place for a day.
+	if (kv) {
+		const ttl = directory.available ? DIRECTORY_CACHE_SECONDS : UNAVAILABLE_CACHE_SECONDS;
+		const entry: CacheEntry = { at: Date.now(), ttl, directory };
+		await kv
+			.put(CACHE_KEY, JSON.stringify(entry), { expirationTtl: ttl * 2 })
+			.catch(() => undefined);
+	}
+
+	return directory;
+}
+
+export const load: PageServerLoad = async ({ platform, locals, setHeaders }) => {
 	/**
 	 * `private, no-store`: no cache, browser or shared, may keep this response.
 	 * Every load renders fresh from the origin.
@@ -48,36 +79,17 @@ export const load: PageServerLoad = async ({ platform, setHeaders }) => {
 	 * Nothing is lost. The one expensive part — the read from SpaceBot — is held
 	 * in KV below, shared across every request; the render itself is cheap.
 	 */
-	const cacheFor = () => {
-		setHeaders({ 'cache-control': 'private, no-store' });
-	};
+	setHeaders({ 'cache-control': 'private, no-store' });
 
-	const kv = platform?.env?.KV;
+	const directory = await publicDirectory(platform);
 
-	if (kv) {
-		const cached = (await kv.get(CACHE_KEY, 'json').catch(() => null)) as CacheEntry | null;
-		if (cached && Date.now() - cached.at < cached.ttl * 1000) {
-			cacheFor();
-			return { directory: cached.directory };
-		}
-	}
+	// A signed-in member sees the commands their own roles allow. It is theirs
+	// alone, so it is read per load and never put in the shared cache above.
+	const account = await discordAccount(platform?.env?.DB, locals?.user?.id);
+	if (!account) return { directory, personal: false };
+	const mine = await fetchMemberCommands(await getSpaceBotConfig(platform), account.id);
+	if (!mine) return { directory, personal: false };
 
-	const directory = await fetchGuildDirectory(await getSpaceBotConfig(platform)).catch(
-		() => EMPTY_DIRECTORY
-	);
-
-	cacheFor();
-
-	// An unavailable directory is cached too, for a fraction of the time. It
-	// stops every visitor during a SpaceBot outage from queueing behind their own
-	// four-second timeout, without pinning the failure in place for a day.
-	if (kv) {
-		const ttl = directory.available ? DIRECTORY_CACHE_SECONDS : UNAVAILABLE_CACHE_SECONDS;
-		const entry: CacheEntry = { at: Date.now(), ttl, directory };
-		await kv
-			.put(CACHE_KEY, JSON.stringify(entry), { expirationTtl: ttl * 2 })
-			.catch(() => undefined);
-	}
-
-	return { directory };
+	const commands = memberCommandList(directory.commands, mine);
+	return { directory: { ...directory, commands }, personal: true };
 };
